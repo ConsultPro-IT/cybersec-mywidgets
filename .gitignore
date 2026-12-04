@@ -6,3 +6,7 @@ konfiguration.local
 
 # macOS
 .DS_Store
+
+# Xcode: persönliche Einstellungen
+xcuserdata/
+*.xcuserstate
