@@ -71,8 +71,11 @@ Dieselben acht Widgets laufen auch auf iPhone und iPad (iOS 17 oder neuer). Daf�
 ```sh
 ./ios-bauen.sh simulator "iPhone 18 Pro"                  # Simulator, keine Signierung nötig
 ./ios-bauen.sh installieren-simulator "iPad Pro 11-inch (M5)"
-./ios-bauen.sh geraet <UDID>                              # echtes Gerät; APPLE_TEAM_ID in konfiguration.local
+./ios-bauen.sh installieren-geraet <UDID>                 # echtes Gerät bauen, installieren, starten; APPLE_TEAM_ID in konfiguration.local
 ```
+
+Für ein echtes Gerät: Apple-ID in Xcode anmelden, am Gerät den Entwicklermodus einschalten (Einstellungen, Datenschutz & Sicherheit), das Gerät per Kabel verbinden
+(`xcrun devicectl list devices` zeigt die UDID), nach der Installation dem Entwicklerprofil unter „VPN & Geräteverwaltung“ vertrauen.
 
 `tools/xcodeprojekt.py` erzeugt `MeineWidgets.xcodeproj` aus denselben Quelldateien wie der Mac-Bau; die iOS-Hülle liegt in `iOS/`. Persönliche Werte (Kennung, Team)
 stehen nicht im Projekt, sie kommen beim Bauen über Argumente. Unterschiede zum Mac: Die KI-Werkstatt zeigt nur den Spark (und LM Studio, wenn `LM_STUDIO_URL_MOBIL`
