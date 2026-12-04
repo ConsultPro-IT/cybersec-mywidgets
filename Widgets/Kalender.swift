@@ -1,7 +1,6 @@
 import WidgetKit
 import SwiftUI
 import EventKit
-import AppKit
 import os
 
 // Widget „Kalender“ mit EventKit. Die Erweiterung läuft in der Sandbox (Entitlement personal-information.calendars).
@@ -198,9 +197,12 @@ enum KalenderQuelle {
     }
 
     private static func hex(_ cg: CGColor?) -> String {
-        guard let cg, let c = NSColor(cgColor: cg)?.usingColorSpace(.sRGB) else { return "#5B8DEF" }
-        return String(format: "#%02X%02X%02X", Int((c.redComponent * 255).rounded()), Int((c.greenComponent * 255).rounded()),
-                      Int((c.blueComponent * 255).rounded()))
+        // Nur CoreGraphics (gleicher Code auf macOS und iOS): in sRGB umrechnen, auf 0 bis 1 begrenzen
+        guard let cg, let srgb = CGColorSpace(name: CGColorSpace.sRGB),
+              let c = cg.converted(to: srgb, intent: .defaultIntent, options: nil),
+              let k = c.components, k.count >= 3 else { return "#5B8DEF" }
+        func byte(_ x: CGFloat) -> Int { Int((min(max(x, 0), 1) * 255).rounded()) }
+        return String(format: "#%02X%02X%02X", byte(k[0]), byte(k[1]), byte(k[2]))
     }
 }
 
