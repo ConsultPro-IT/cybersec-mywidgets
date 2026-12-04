@@ -1,0 +1,8 @@
+# Bauergebnisse, Vorschaubilder (zeigen echte Daten) und erzeugte Dateien
+build/
+
+# Persönliche Einstellungen (Adressen im Heimnetz, Standort, Pfade), Vorlage ist konfiguration.beispiel
+konfiguration.local
+
+# macOS
+.DS_Store

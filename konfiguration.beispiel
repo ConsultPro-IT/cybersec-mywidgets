@@ -1,0 +1,28 @@
+# Persönliche Einstellungen für den Bau. Als Vorlage kopieren:
+#
+#   cp konfiguration.beispiel konfiguration.local
+#
+# und die Werte anpassen. konfiguration.local steht in .gitignore. Die Datei wird von der Shell eingelesen (source):
+# keine Leerzeichen um das Gleichheitszeichen, Werte mit Leerzeichen in Anführungszeichen.
+
+# Kennungs-Präfix in umgekehrter Domain-Schreibweise. Daraus entstehen <Präfix>.meinewidgets (App) und
+# <Präfix>.meinewidgets.widget (Erweiterung). Wer ihn später ändert, muss die Widgets auf dem Schreibtisch neu hinzufügen.
+KENNUNG_PRAEFIX=local.beispiel
+
+# Rechner im Heimnetz (Name oder IP-Adresse, ohne http://). Unverschlüsseltes http erlaubt macOS nur im lokalen Netz.
+NAS_HOST=192.168.10.10          # Dashboard :7070, Briefings :7071, Speedtest :7072, Lagebild :7073, Prometheus :9090, Board :7076
+SPARK_HOST=192.168.10.20        # vLLM :8000, node_exporter :9100
+
+# LM Studio auf diesem Mac (Adresse des API-Servers)
+LM_STUDIO_URL=http://127.0.0.1:1234
+
+# Wetter: Ortsname und Koordinaten (Open-Meteo und Brightsky/DWD)
+WETTER_ORT="Beispielstadt"
+WETTER_BREITE=52.5200
+WETTER_LAENGE=13.4050
+
+# Pfad der LM-Studio-App (öffnet sich beim Klick auf das Widget „KI-Werkstatt“)
+LM_STUDIO_APP="/Applications/LM Studio.app"
+
+# Ordner mit den Ergebnissen der Messreihen des lokalen Harness (Unterordner mit results.jsonl). Muss im Home-Ordner liegen.
+MESSREIHEN_ORDNER=$HOME/work/harness/evals/results
