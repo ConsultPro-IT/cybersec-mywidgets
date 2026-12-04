@@ -27,8 +27,16 @@
 		68EF3D92121F11F802C01D1E /* VorschauBild.swift in Sources */ = {isa = PBXBuildFile; fileRef = D028B834AB764F270CA7018F /* VorschauBild.swift */; };
 		22CCED296D64C811DAC2A7AB /* WidgetBasis.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5521A04DAC7C2B63FB6A2EFF /* WidgetBasis.swift */; };
 		9DE8E2CCCAAC7E965D559E98 /* Konfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59F555D44D24D6A40DF25C65 /* Konfiguration.swift */; };
+		1FA9DC54C1F5E69BA3B699C1 /* Kalender.swift in Sources */ = {isa = PBXBuildFile; fileRef = 988A99EBAFA2761CC4593EA0 /* Kalender.swift */; };
+		C679B1C0A24CC0FE4BF3238C /* Wetter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E65E265E50839FBBEB6DE768 /* Wetter.swift */; };
+		2F068DDBD9164E9FC702F00D /* Heute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9439BB1E2A550AF339DD5721 /* Heute.swift */; };
 		FE8D7D9237CA58601CC89149 /* LageAmpel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E088EBECAC7F2CFAB770BD /* LageAmpel.swift */; };
+		ED0229A31D5441AFCAC0B163 /* InfrastrukturPuls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C7DAE2916CF35A675978A1D /* InfrastrukturPuls.swift */; };
+		EB4C7BDD76E4DB93ED0F8235 /* NetzInternet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3363ABE009762ABA9BBB233A /* NetzInternet.swift */; };
+		5B80748D74F220845D9CE030 /* KiWerkstatt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80C2BCF14C079D99098EE7C2 /* KiWerkstatt.swift */; };
+		02B9E8D7AA4CF440DA706FF6 /* Morgenbriefing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25687F08E92617E1A5F621A2 /* Morgenbriefing.swift */; };
 		2A8308531618350312FB93C9 /* WidgetBuendel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30F2595917FF505C45F1887E /* WidgetBuendel.swift */; };
+		7ECFCB4F32185CFA2FFA94B9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A9282890D577E8BA3A94D575 /* Assets.xcassets */; };
 		941D6996CEEDC897A5C19B2C /* MeineWidgetsWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A914B1DC5F1A61D63ECE516E /* MeineWidgetsWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -66,14 +74,21 @@
 		B642253E5E60F18B44B3007A /* Thema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Thema.swift; path = Basis/Thema.swift; sourceTree = SOURCE_ROOT; };
 		D028B834AB764F270CA7018F /* VorschauBild.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VorschauBild.swift; path = Basis/VorschauBild.swift; sourceTree = SOURCE_ROOT; };
 		5521A04DAC7C2B63FB6A2EFF /* WidgetBasis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WidgetBasis.swift; path = Basis/WidgetBasis.swift; sourceTree = SOURCE_ROOT; };
+		9439BB1E2A550AF339DD5721 /* Heute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Heute.swift; path = Widgets/Heute.swift; sourceTree = SOURCE_ROOT; };
+		0C7DAE2916CF35A675978A1D /* InfrastrukturPuls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = InfrastrukturPuls.swift; path = Widgets/InfrastrukturPuls.swift; sourceTree = SOURCE_ROOT; };
 		988A99EBAFA2761CC4593EA0 /* Kalender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Kalender.swift; path = Widgets/Kalender.swift; sourceTree = SOURCE_ROOT; };
+		80C2BCF14C079D99098EE7C2 /* KiWerkstatt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = KiWerkstatt.swift; path = Widgets/KiWerkstatt.swift; sourceTree = SOURCE_ROOT; };
 		57E088EBECAC7F2CFAB770BD /* LageAmpel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LageAmpel.swift; path = Widgets/LageAmpel.swift; sourceTree = SOURCE_ROOT; };
+		25687F08E92617E1A5F621A2 /* Morgenbriefing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Morgenbriefing.swift; path = Widgets/Morgenbriefing.swift; sourceTree = SOURCE_ROOT; };
+		3363ABE009762ABA9BBB233A /* NetzInternet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NetzInternet.swift; path = Widgets/NetzInternet.swift; sourceTree = SOURCE_ROOT; };
+		E65E265E50839FBBEB6DE768 /* Wetter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Wetter.swift; path = Widgets/Wetter.swift; sourceTree = SOURCE_ROOT; };
 		59F555D44D24D6A40DF25C65 /* Konfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Konfiguration.swift; path = build/Konfiguration.swift; sourceTree = SOURCE_ROOT; };
 		D4142E75C12AAA004F8DCC61 /* IOSAnsichten.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = IOSAnsichten.swift; path = iOS/App/IOSAnsichten.swift; sourceTree = SOURCE_ROOT; };
 		CCDA2476A8D9C68484B21E97 /* IOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = IOSApp.swift; path = iOS/App/IOSApp.swift; sourceTree = SOURCE_ROOT; };
 		30F2595917FF505C45F1887E /* WidgetBuendel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WidgetBuendel.swift; path = iOS/Widget/WidgetBuendel.swift; sourceTree = SOURCE_ROOT; };
 		24C8A13B4F2B5D7F9B46F0C5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info-App.plist"; path = iOS/App/Info.plist; sourceTree = SOURCE_ROOT; };
 		9FBE5FAF43E13E4471618CA9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info-Widget.plist"; path = iOS/Widget/Info.plist; sourceTree = SOURCE_ROOT; };
+		A9282890D577E8BA3A94D575 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = iOS/App/Assets.xcassets; sourceTree = SOURCE_ROOT; };
 		70AFCC7F0C79A47039C3FA43 /* MeineWidgets.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeineWidgets.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A914B1DC5F1A61D63ECE516E /* MeineWidgetsWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MeineWidgetsWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -122,8 +137,14 @@
 		B78F771EBA3314730B30A3D4 /* Widgets */ = {
 			isa = PBXGroup;
 			children = (
+				9439BB1E2A550AF339DD5721 /* Heute.swift */,
+				0C7DAE2916CF35A675978A1D /* InfrastrukturPuls.swift */,
 				988A99EBAFA2761CC4593EA0 /* Kalender.swift */,
+				80C2BCF14C079D99098EE7C2 /* KiWerkstatt.swift */,
 				57E088EBECAC7F2CFAB770BD /* LageAmpel.swift */,
+				25687F08E92617E1A5F621A2 /* Morgenbriefing.swift */,
+				3363ABE009762ABA9BBB233A /* NetzInternet.swift */,
+				E65E265E50839FBBEB6DE768 /* Wetter.swift */,
 			);
 			name = Widgets;
 			sourceTree = "<group>";
@@ -139,6 +160,7 @@
 		A30C435844F0127866F9BC18 /* iOS/App */ = {
 			isa = PBXGroup;
 			children = (
+				A9282890D577E8BA3A94D575 /* Assets.xcassets */,
 				D4142E75C12AAA004F8DCC61 /* IOSAnsichten.swift */,
 				CCDA2476A8D9C68484B21E97 /* IOSApp.swift */,
 				24C8A13B4F2B5D7F9B46F0C5 /* Info.plist */,
@@ -251,6 +273,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7ECFCB4F32185CFA2FFA94B9 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -295,7 +318,14 @@
 				68EF3D92121F11F802C01D1E /* VorschauBild.swift in Sources */,
 				22CCED296D64C811DAC2A7AB /* WidgetBasis.swift in Sources */,
 				9DE8E2CCCAAC7E965D559E98 /* Konfiguration.swift in Sources */,
+				1FA9DC54C1F5E69BA3B699C1 /* Kalender.swift in Sources */,
+				C679B1C0A24CC0FE4BF3238C /* Wetter.swift in Sources */,
+				2F068DDBD9164E9FC702F00D /* Heute.swift in Sources */,
 				FE8D7D9237CA58601CC89149 /* LageAmpel.swift in Sources */,
+				ED0229A31D5441AFCAC0B163 /* InfrastrukturPuls.swift in Sources */,
+				EB4C7BDD76E4DB93ED0F8235 /* NetzInternet.swift in Sources */,
+				5B80748D74F220845D9CE030 /* KiWerkstatt.swift in Sources */,
+				02B9E8D7AA4CF440DA706FF6 /* Morgenbriefing.swift in Sources */,
 				2A8308531618350312FB93C9 /* WidgetBuendel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -354,6 +384,7 @@
 		C0DD1C3E4BFC124D878FE440 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = iOS/App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -368,6 +399,7 @@
 		699FCDBED06EC64C8A6B513F /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = iOS/App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (

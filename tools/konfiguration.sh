@@ -39,6 +39,11 @@ konfiguration_laden() {
   if [[ "$LM_STUDIO_APP" == *[\"\\]* ]]; then print -u2 "LM_STUDIO_APP darf keine Anführungszeichen oder Rückwärtsschrägstriche enthalten."; return 1; fi
   LM_STUDIO_APP=${LM_STUDIO_APP:-/Applications/LM Studio.app}
   KALENDER_AUSSCHLUSS=${KALENDER_AUSSCHLUSS:-}
+  LM_STUDIO_URL_MOBIL=${LM_STUDIO_URL_MOBIL:-}
+  LM_STUDIO_URL_MOBIL=${LM_STUDIO_URL_MOBIL%/}
+  if [[ -n "$LM_STUDIO_URL_MOBIL" ]] && { [[ "$LM_STUDIO_URL_MOBIL" != http://?* && "$LM_STUDIO_URL_MOBIL" != https://?* ]] || [[ "$LM_STUDIO_URL_MOBIL" == *[\"\\\ ]* ]]; }; then
+    print -u2 "LM_STUDIO_URL_MOBIL muss leer oder eine http-/https-Adresse ohne Leerzeichen und Anführungszeichen sein."; return 1
+  fi
   if [[ "$KALENDER_AUSSCHLUSS" == *[\"\\]* ]]; then print -u2 "KALENDER_AUSSCHLUSS darf keine Anführungszeichen oder Rückwärtsschrägstriche enthalten."; return 1; fi
   MESSREIHEN_ORDNER=${MESSREIHEN_ORDNER%/}
   # Für die Ausnahme in der Sandbox: Pfad relativ zum Home-Ordner, mit abschließendem Schrägstrich
@@ -55,6 +60,8 @@ enum Konfiguration {
     static let nasHost = "$NAS_HOST"
     static let sparkHost = "$SPARK_HOST"
     static let lmStudio = URL(string: "$LM_STUDIO_URL")!
+    /// Adresse von LM Studio für iPhone und iPad (dort ist 127.0.0.1 nicht der Mac); leer = Mac-Teil der KI-Werkstatt entfällt
+    static let lmStudioMobil: URL? = "$LM_STUDIO_URL_MOBIL".isEmpty ? nil : URL(string: "$LM_STUDIO_URL_MOBIL")
     /// Pfad der LM-Studio-App (Ziel des Klicks auf das Widget „KI-Werkstatt“)
     static let lmStudioApp = "$LM_STUDIO_APP"
     /// Kalender, die Kalender- und Heute-Widget nicht anzeigen: „Name“, „Quelle/Name“, „typ:abo“ oder „typ:geburtstag“

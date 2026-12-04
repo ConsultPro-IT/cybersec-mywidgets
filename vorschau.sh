@@ -10,7 +10,7 @@ source tools/konfiguration.sh
 konfiguration_laden lose || exit 1
 AUS=${1:-build/vorschau}
 shift 2>/dev/null || true
-swiftc -swift-version 5 -target arm64-apple-macos14.0 -parse-as-library -O \
+swiftc -swift-version 5 -target arm64-apple-macos14.0 -parse-as-library -O ${=SWIFTFLAGS} \
   Basis/*.swift ${(f)"$(ls Widgets/*.swift | grep -v MeineWidgets.swift)"} Vorschau/Vorschau.swift build/Konfiguration.swift \
   -o build/vorschau-werkzeug
 ./build/vorschau-werkzeug "$AUS" "$@"

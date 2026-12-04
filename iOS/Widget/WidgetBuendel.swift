@@ -7,6 +7,13 @@ import SwiftUI
 @main
 struct MeineWidgetsIOSBuendel: WidgetBundle {
     var body: some Widget {
+        HeuteWidget()
+        KalenderWidget()
+        WetterWidget()
         LageAmpelWidget()
+        InfrastrukturPulsWidget()
+        NetzInternetWidget()
+        KiWerkstattWidget()
+        MorgenbriefingWidget()
     }
 }

@@ -87,11 +87,25 @@ struct KiWerkstattDaten: Codable {
 
 // MARK: - Quelle
 
+/// Was es auf der jeweiligen Plattform gibt: Am Mac LM Studio auf 127.0.0.1 und der Messreihen-Ordner des Harness; auf iPhone und iPad
+/// nur der Spark (und LM Studio, wenn LM_STUDIO_URL_MOBIL eine erreichbare Adresse nennt). Fehlende Teile werden nicht angezeigt.
+enum KiWerkstattPlattform {
+    #if os(iOS) || KI_MOBIL
+    static var macURL: URL { Konfiguration.lmStudioMobil ?? Konfiguration.lmStudio }
+    static var zeigeMac: Bool { Konfiguration.lmStudioMobil != nil }
+    static let zeigeReihe = false
+    #else
+    static var macURL: URL { Konfiguration.lmStudio }
+    static let zeigeMac = true
+    static let zeigeReihe = true
+    #endif
+}
+
 enum KiWerkstattQuelle {
     static func laden() async throws -> KiWerkstattDaten {
-        async let m = mac()
+        async let m = macOderNichts()
         async let s = spark()
-        let reihe = messreihe()
+        let reihe = KiWerkstattPlattform.zeigeReihe ? messreihe() : nil
         let d = KiWerkstattDaten(mac: await m, spark: await s, reihe: reihe)
         // Nichts erreichbar und nichts lesbar: als Fehler melden, dann zeigt das Widget den gemerkten Stand mit Offline-Marke
         if d.mac == nil && d.spark == nil && d.reihe == nil { throw URLError(.cannotConnectToHost) }
@@ -99,6 +113,8 @@ enum KiWerkstattQuelle {
     }
 
     // Mac: LM Studio
+
+    private static func macOderNichts() async -> WerkstattMac? { KiWerkstattPlattform.zeigeMac ? await mac() : nil }
 
     private struct LMAntwort: Decodable {
         struct Eintrag: Decodable {
@@ -113,7 +129,7 @@ enum KiWerkstattQuelle {
     }
 
     static func mac() async -> WerkstattMac? {
-        guard let a = try? await Abruf.json(Konfiguration.lmStudio.appendingPathComponent("api/v0/models"), als: LMAntwort.self, timeout: 4) else {
+        guard let a = try? await Abruf.json(KiWerkstattPlattform.macURL.appendingPathComponent("api/v0/models"), als: LMAntwort.self, timeout: 4) else {
             return nil
         }
         let modelle = a.data.map {
@@ -637,29 +653,35 @@ struct KiWerkstattAnsicht: View {
         case .mittel:
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .top, spacing: 12) {
-                    WerkstattMacBlock(mac: d.mac, zeilen: 1, kompakt: true)
-                    WerkstattSenkrechtTrenner()
-                    WerkstattSparkBlock(spark: d.spark, kompakt: true, tiefe: 0)
+                    if KiWerkstattPlattform.zeigeMac {
+                        WerkstattMacBlock(mac: d.mac, zeilen: 1, kompakt: true)
+                        WerkstattSenkrechtTrenner()
+                    }
+                    WerkstattSparkBlock(spark: d.spark, kompakt: KiWerkstattPlattform.zeigeMac, tiefe: KiWerkstattPlattform.zeigeMac ? 0 : 2)
                 }
                 .frame(maxHeight: .infinity, alignment: .top)
-                WerkstattReiheZeile(reihe: d.reihe)
+                if KiWerkstattPlattform.zeigeReihe { WerkstattReiheZeile(reihe: d.reihe) }
             }
         case .gross:
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 12) {
-                    WerkstattMacBlock(mac: d.mac, zeilen: 1, listeNichtGeladen: true)
-                    WerkstattSenkrechtTrenner()
-                    WerkstattSparkBlock(spark: d.spark, tiefe: 2)
+                    if KiWerkstattPlattform.zeigeMac {
+                        WerkstattMacBlock(mac: d.mac, zeilen: 1, listeNichtGeladen: true)
+                        WerkstattSenkrechtTrenner()
+                    }
+                    WerkstattSparkBlock(spark: d.spark, tiefe: KiWerkstattPlattform.zeigeMac ? 2 : 3)
                 }
-                Trenner()
-                WerkstattReiheBlock(reihe: d.reihe, zeilen: 2)
+                if KiWerkstattPlattform.zeigeReihe {
+                    Trenner()
+                    WerkstattReiheBlock(reihe: d.reihe, zeilen: 2)
+                }
                 Spacer(minLength: 0)
             }
         case .extraGross:
             HStack(alignment: .top, spacing: 10) {
-                WerkstattKarte { WerkstattMacBlock(mac: d.mac, zeilen: 2, listeNichtGeladen: true) }
+                if KiWerkstattPlattform.zeigeMac { WerkstattKarte { WerkstattMacBlock(mac: d.mac, zeilen: 2, listeNichtGeladen: true) } }
                 WerkstattKarte { WerkstattSparkBlock(spark: d.spark, tiefe: 3) }
-                WerkstattKarte { WerkstattReiheBlock(reihe: d.reihe, zeilen: 3, legende: true) }
+                if KiWerkstattPlattform.zeigeReihe { WerkstattKarte { WerkstattReiheBlock(reihe: d.reihe, zeilen: 3, legende: true) } }
             }
         }
     }
@@ -668,7 +690,11 @@ struct KiWerkstattAnsicht: View {
     private func klein(_ d: KiWerkstattDaten) -> some View {
         let t = Thema.fuer(schema)
         let geladen = d.mac?.modelle.first { $0.geladen }
-        return VStack(alignment: .leading, spacing: 6) {
+        // Ohne Mac-Teil (iPhone, iPad): der Spark steht allein im Mittelpunkt
+        if !KiWerkstattPlattform.zeigeMac {
+            return AnyView(WerkstattSparkBlock(spark: d.spark, kompakt: true, tiefe: 0))
+        }
+        return AnyView(VStack(alignment: .leading, spacing: 6) {
             if let m = geladen {
                 let ctx = m.kontext ?? 0
                 let knapp = ctx > 0 && ctx < werkstattKontextMinimum
@@ -698,7 +724,7 @@ struct KiWerkstattAnsicht: View {
                     Text("Spark offline").font(.system(size: 11)).foregroundStyle(t.warn)
                 }
             }
-        }
+        })
     }
 }
 

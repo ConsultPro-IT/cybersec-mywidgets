@@ -14,7 +14,7 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Widgets der iOS-Fassung (Dateiname ohne .swift, Klassenname vor „Widget“). Abhängigkeiten werden ergänzt.
-WIDGETS = ["LageAmpel"]
+WIDGETS = ["Heute", "Kalender", "Wetter", "LageAmpel", "InfrastrukturPuls", "NetzInternet", "KiWerkstatt", "Morgenbriefing"]
 ABHAENGIG = {"Heute": ["Kalender", "Wetter"]}
 
 APP_ZIEL = "MeineWidgets"
@@ -62,6 +62,7 @@ def main() -> None:
     ext_quellen = basis + konf + widget_dateien() + ["iOS/Widget/WidgetBuendel.swift"]
     alle = sorted(set(app_quellen + ext_quellen))
     plists = ["iOS/App/Info.plist", "iOS/Widget/Info.plist"]
+    katalog = "iOS/App/Assets.xcassets"
 
     # IDs
     p_projekt = uid("projekt")
@@ -72,7 +73,8 @@ def main() -> None:
     ph = {k: uid("phase:" + k) for k in ["app-src", "app-fw", "app-res", "app-embed", "ext-src", "ext-fw", "ext-res"]}
     dep, proxy = uid("abhaengigkeit"), uid("proxy")
     bf_embed = uid("bf:embed")
-    fr = {pfad: uid("datei:" + pfad) for pfad in alle + plists}
+    fr = {pfad: uid("datei:" + pfad) for pfad in alle + plists + [katalog]}
+    bf_katalog = uid("bf:katalog")
     bf_app = {pfad: uid("bf:app:" + pfad) for pfad in app_quellen}
     bf_ext = {pfad: uid("bf:ext:" + pfad) for pfad in ext_quellen}
 
@@ -87,6 +89,7 @@ def main() -> None:
         z.append(f"\t\t{bf_app[pfad]} /* {pathlib.Path(pfad).name} in Sources */ = {{isa = PBXBuildFile; fileRef = {fr[pfad]} /* {pathlib.Path(pfad).name} */; }};")
     for pfad in ext_quellen:
         z.append(f"\t\t{bf_ext[pfad]} /* {pathlib.Path(pfad).name} in Sources */ = {{isa = PBXBuildFile; fileRef = {fr[pfad]} /* {pathlib.Path(pfad).name} */; }};")
+    z.append(f"\t\t{bf_katalog} /* Assets.xcassets in Resources */ = {{isa = PBXBuildFile; fileRef = {fr[katalog]} /* Assets.xcassets */; }};")
     z.append(f"\t\t{bf_embed} /* {EXT_ZIEL}.appex in Embed Foundation Extensions */ = {{isa = PBXBuildFile; fileRef = {p_ext_prod} /* {EXT_ZIEL}.appex */; settings = {{ATTRIBUTES = (RemoveHeadersOnCopy, ); }}; }};")
     abschnitt("PBXBuildFile", z)
 
@@ -104,6 +107,7 @@ def main() -> None:
         z.append(f"\t\t{fr[pfad]} /* {pathlib.Path(pfad).name} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = {q(pathlib.Path(pfad).name)}; path = {q(pfad)}; sourceTree = SOURCE_ROOT; }};")
     for pfad in plists:
         z.append(f"\t\t{fr[pfad]} /* Info.plist */ = {{isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = {q('Info-' + pathlib.Path(pfad).parent.name + '.plist')}; path = {q(pfad)}; sourceTree = SOURCE_ROOT; }};")
+    z.append(f"\t\t{fr[katalog]} /* Assets.xcassets */ = {{isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = {q(katalog)}; sourceTree = SOURCE_ROOT; }};")
     z.append(f"\t\t{p_app_prod} /* {APP_ZIEL}.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = {APP_ZIEL}.app; sourceTree = BUILT_PRODUCTS_DIR; }};")
     z.append(f"\t\t{p_ext_prod} /* {EXT_ZIEL}.appex */ = {{isa = PBXFileReference; explicitFileType = \"wrapper.app-extension\"; includeInIndex = 0; path = {EXT_ZIEL}.appex; sourceTree = BUILT_PRODUCTS_DIR; }};")
     abschnitt("PBXFileReference", z)
@@ -114,7 +118,7 @@ def main() -> None:
 
     # Gruppen: je Ordner eine
     gruppen = {}
-    for pfad in alle + plists:
+    for pfad in alle + plists + [katalog]:
         gruppen.setdefault(str(pathlib.Path(pfad).parent), []).append(pfad)
     z = []
     kinder = []
@@ -149,7 +153,7 @@ def main() -> None:
         f"\t\t\tprojectDirPath = \"\";\n\t\t\tprojectRoot = \"\";\n\t\t\ttargets = (\n\t\t\t\t{p_app} /* {APP_ZIEL} */,\n\t\t\t\t{p_ext} /* {EXT_ZIEL} */,\n\t\t\t);\n\t\t}};"])
 
     abschnitt("PBXResourcesBuildPhase", [
-        f"\t\t{ph['app-res']} /* Resources */ = {{\n\t\t\tisa = PBXResourcesBuildPhase;\n\t\t\tbuildActionMask = 2147483647;\n\t\t\tfiles = (\n\t\t\t);\n\t\t\trunOnlyForDeploymentPostprocessing = 0;\n\t\t}};",
+        f"\t\t{ph['app-res']} /* Resources */ = {{\n\t\t\tisa = PBXResourcesBuildPhase;\n\t\t\tbuildActionMask = 2147483647;\n\t\t\tfiles = (\n\t\t\t\t{bf_katalog} /* Assets.xcassets in Resources */,\n\t\t\t);\n\t\t\trunOnlyForDeploymentPostprocessing = 0;\n\t\t}};",
         f"\t\t{ph['ext-res']} /* Resources */ = {{\n\t\t\tisa = PBXResourcesBuildPhase;\n\t\t\tbuildActionMask = 2147483647;\n\t\t\tfiles = (\n\t\t\t);\n\t\t\trunOnlyForDeploymentPostprocessing = 0;\n\t\t}};"])
 
     def quellphase(key, quellen, bf):
@@ -170,7 +174,7 @@ def main() -> None:
                  ("SWIFT_VERSION", "5.0"), ("TARGETED_DEVICE_FAMILY", q("1,2"))]
     proj_debug = gemeinsam + [("ONLY_ACTIVE_ARCH", "YES"), ("SWIFT_ACTIVE_COMPILATION_CONDITIONS", "DEBUG"), ("SWIFT_OPTIMIZATION_LEVEL", q("-Onone"))]
     proj_release = gemeinsam + [("SWIFT_COMPILATION_MODE", "wholemodule"), ("SWIFT_OPTIMIZATION_LEVEL", q("-O")), ("VALIDATE_PRODUCT", "YES")]
-    app_set = [("GENERATE_INFOPLIST_FILE", "NO"), ("INFOPLIST_FILE", q("iOS/App/Info.plist")),
+    app_set = [("ASSETCATALOG_COMPILER_APPICON_NAME", "AppIcon"), ("GENERATE_INFOPLIST_FILE", "NO"), ("INFOPLIST_FILE", q("iOS/App/Info.plist")),
                ("LD_RUNPATH_SEARCH_PATHS", '(\n\t\t\t\t\t"$(inherited)",\n\t\t\t\t\t"@executable_path/Frameworks",\n\t\t\t\t)'),
                ("PRODUCT_BUNDLE_IDENTIFIER", q("$(MW_KENNUNG).meinewidgets.ios")), ("PRODUCT_NAME", q("$(TARGET_NAME)"))]
     ext_set = [("APPLICATION_EXTENSION_API_ONLY", "YES"), ("GENERATE_INFOPLIST_FILE", "NO"), ("INFOPLIST_FILE", q("iOS/Widget/Info.plist")),

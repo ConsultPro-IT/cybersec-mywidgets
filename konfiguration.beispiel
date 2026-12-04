@@ -21,6 +21,10 @@ WETTER_ORT="Beispielstadt"
 WETTER_BREITE=52.5200
 WETTER_LAENGE=13.4050
 
+# Nur iPhone und iPad: Adresse von LM Studio im Netz (zum Beispiel http://mein-mac.local:1234), wenn der Server dort erreichbar ist.
+# Leer lassen, dann zeigt die KI-Werkstatt auf iPhone und iPad nur den Spark (127.0.0.1 ist dort nicht der Mac).
+LM_STUDIO_URL_MOBIL=""
+
 # Kalender, die das Kalender- und das Heute-Widget NICHT anzeigen (durch | getrennt, Groß-/Kleinschreibung egal).
 #   Name             jeder Kalender dieses Namens, egal in welchem Konto
 #   Konto/Name       nur der Kalender dieses Namens in diesem Konto (Kontoname wie in der Kalender-App)
