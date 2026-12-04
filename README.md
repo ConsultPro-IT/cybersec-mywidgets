@@ -82,6 +82,19 @@ stehen nicht im Projekt, sie kommen beim Bauen über Argumente. Unterschiede zum
 gesetzt ist, denn 127.0.0.1 ist dort nicht der Mac), die Messreihen gibt es nicht, Klicks auf Lage, System und Netz öffnen das Lagebild im Browser. Mit einer kostenlosen
 Apple-ID laufen selbst gebaute Apps nur 7 Tage. Die Adressen im Heimnetz erreicht das Gerät nur im Heim-WLAN oder über ein VPN.
 
+**Automatisch erneuern (kostenlose Apple-ID).** `tools/ios-erneuern.sh` signiert die App neu und installiert sie über das WLAN, bevor das Profil abläuft; Daten und Freigaben
+der App bleiben erhalten. Xcode verwendet ein gültiges Profil weiter, ein bloßer Neubau verlängert also nichts: das Skript nimmt die Profile der App vorher aus dem Cache.
+Die Geräte (UDIDs) stehen als `IOS_GERAETE` in `konfiguration.local`; das Gerät muss einmal per Kabel gekoppelt sein, der Entwicklermodus an, und Mac und Gerät im selben WLAN.
+
+```sh
+tools/ios-erneuern.sh status           # wie lange gilt das Profil noch, ist das Gerät erreichbar
+tools/ios-erneuern.sh jetzt            # sofort erneuern
+tools/ios-erneuern.sh zeitplan an      # Hintergrundauftrag: alle 30 Minuten prüfen, bei weniger als 3 Tagen Restlaufzeit erneuern
+tools/ios-erneuern.sh zeitplan aus
+```
+
+Der Mac muss dafür an und angemeldet sein, die Apple-ID in Xcode angemeldet bleiben. Ist ein Gerät kurz vor Ablauf nicht erreichbar, erscheint eine Mitteilung.
+
 ## Vorschau ohne Bildschirmaufnahme
 
 ```sh

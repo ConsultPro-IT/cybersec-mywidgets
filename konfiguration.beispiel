@@ -39,3 +39,8 @@ LM_STUDIO_APP="/Applications/LM Studio.app"
 
 # Ordner mit den Ergebnissen der Messreihen des lokalen Harness (Unterordner mit results.jsonl). Muss im Home-Ordner liegen.
 MESSREIHEN_ORDNER=$HOME/work/harness/evals/results
+
+# Nur iPhone/iPad mit kostenloser Apple-ID: Team (Xcode → Einstellungen → Accounts) und Geräte für tools/ios-erneuern.sh
+# (UDIDs aus `xcrun devicectl list devices`, mit Leerzeichen getrennt). Beides wird nur für ios-bauen.sh geraet und ios-erneuern.sh gebraucht.
+APPLE_TEAM_ID=""
+IOS_GERAETE=""
