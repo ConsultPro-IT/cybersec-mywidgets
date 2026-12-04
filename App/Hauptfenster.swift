@@ -238,6 +238,36 @@ private struct StartAnsicht: View {
                 }
             }
 
+            if recht.erlaubt && !recht.kalender.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Ueberschrift(text: "Kalender im Widget")
+                    FensterKarte {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(Array(recht.kalender.enumerated()), id: \.element.id) { i, k in
+                                if i > 0 { Trenner() }
+                                HStack(spacing: 10) {
+                                    Punkt(farbe: k.ausgeblendet ? t.text3 : t.ok, groesse: 8)
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(k.name).font(.system(size: 13.5, weight: .medium))
+                                            .foregroundStyle(k.ausgeblendet ? t.text3 : t.text)
+                                            .strikethrough(k.ausgeblendet, color: t.text3)
+                                        Text(k.konto).font(.system(size: 11.5)).foregroundStyle(t.text3)
+                                    }
+                                    Spacer()
+                                    Chip(text: k.typ, farbe: t.text2)
+                                    Text(k.ausgeblendet ? "ausgeblendet" : "angezeigt")
+                                        .font(.system(size: 12)).foregroundStyle(k.ausgeblendet ? t.text3 : t.ok)
+                                        .frame(width: 84, alignment: .trailing)
+                                }
+                            }
+                            Trenner()
+                            Text("Ausblenden: KALENDER_AUSSCHLUSS in konfiguration.local (Name, Konto/Name oder typ:abo), danach neu bauen und installieren. Identische Termine aus mehreren Kalendern erscheinen nur einmal.")
+                                .font(.system(size: 12)).foregroundStyle(t.text3).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+
             VStack(alignment: .leading, spacing: 8) {
                 Ueberschrift(text: "Widgets hinzufügen")
                 FensterKarte {

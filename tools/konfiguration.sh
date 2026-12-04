@@ -38,6 +38,8 @@ konfiguration_laden() {
   fi
   if [[ "$LM_STUDIO_APP" == *[\"\\]* ]]; then print -u2 "LM_STUDIO_APP darf keine Anführungszeichen oder Rückwärtsschrägstriche enthalten."; return 1; fi
   LM_STUDIO_APP=${LM_STUDIO_APP:-/Applications/LM Studio.app}
+  KALENDER_AUSSCHLUSS=${KALENDER_AUSSCHLUSS:-}
+  if [[ "$KALENDER_AUSSCHLUSS" == *[\"\\]* ]]; then print -u2 "KALENDER_AUSSCHLUSS darf keine Anführungszeichen oder Rückwärtsschrägstriche enthalten."; return 1; fi
   MESSREIHEN_ORDNER=${MESSREIHEN_ORDNER%/}
   # Für die Ausnahme in der Sandbox: Pfad relativ zum Home-Ordner, mit abschließendem Schrägstrich
   MESSREIHEN_REL="${MESSREIHEN_ORDNER#$HOME}/"
@@ -55,6 +57,9 @@ enum Konfiguration {
     static let lmStudio = URL(string: "$LM_STUDIO_URL")!
     /// Pfad der LM-Studio-App (Ziel des Klicks auf das Widget „KI-Werkstatt“)
     static let lmStudioApp = "$LM_STUDIO_APP"
+    /// Kalender, die Kalender- und Heute-Widget nicht anzeigen: „Name“, „Quelle/Name“, „typ:abo“ oder „typ:geburtstag“
+    static let kalenderAusschluss: [String] = "$KALENDER_AUSSCHLUSS".split(separator: "|")
+        .map { \$0.trimmingCharacters(in: .whitespaces) }.filter { !\$0.isEmpty }
     static let ortName = "$WETTER_ORT"
     static let ortBreite = $WETTER_BREITE
     static let ortLaenge = $WETTER_LAENGE

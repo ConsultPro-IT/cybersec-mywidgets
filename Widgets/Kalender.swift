@@ -95,6 +95,43 @@ extension KalenderDaten {
     }
 }
 
+// MARK: - Auswahl der Kalender
+
+/// Welche Kalender das Widget zeigt: Regeln aus konfiguration.local (KALENDER_AUSSCHLUSS), dazu der Schlüssel zum Zusammenfassen
+/// identischer Termine. Die Host-App nutzt dieselbe Prüfung für die Übersicht auf dem Start-Reiter.
+enum KalenderAuswahl {
+    private static func norm(_ s: String) -> String {
+        s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "de_DE"))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// `true`, wenn eine Regel den Kalender ausblendet: „Name“, „Konto/Name“, „typ:abo“ (abonnierte Kalender), „typ:geburtstag“
+    static func ausgeschlossen(_ k: EKCalendar) -> Bool {
+        let name = norm(k.title)
+        let konto = norm(k.source?.title ?? "")
+        for roh in Konfiguration.kalenderAusschluss {
+            let regel = norm(roh)
+            if regel == "typ:abo" { if k.type == .subscription { return true }; continue }
+            if regel == "typ:geburtstag" { if k.type == .birthday { return true }; continue }
+            if let i = regel.firstIndex(of: "/") {
+                let k1 = String(regel[..<i]).trimmingCharacters(in: .whitespaces)
+                let n1 = String(regel[regel.index(after: i)...]).trimmingCharacters(in: .whitespaces)
+                if k1 == konto && n1 == name { return true }
+            } else if regel == name {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// Schlüssel zum Erkennen doppelter Termine: Titel, Beginn, Ende und Ganztags-Marke
+    static func schluessel(_ e: EKEvent) -> String {
+        let b = Int((e.startDate ?? .distantPast).timeIntervalSince1970)
+        let z = Int((e.endDate ?? .distantPast).timeIntervalSince1970)
+        return "\(norm(e.title ?? ""))|\(b)|\(z)|\(e.isAllDay)"
+    }
+}
+
 // MARK: - Quelle
 
 enum KalenderQuelle {
@@ -115,13 +152,25 @@ enum KalenderQuelle {
         let store = EKEventStore()
         let von = kal.dateInterval(of: .month, for: jetzt)?.start ?? kal.startOfDay(for: jetzt)
         let bis = kal.date(byAdding: .day, value: 35, to: kal.startOfDay(for: jetzt)) ?? jetzt.addingTimeInterval(35 * 86400)
-        let treffer = store.events(matching: store.predicateForEvents(withStart: von, end: bis, calendars: nil))
+        // Kalender nach den Regeln aus konfiguration.local; ohne Regeln alle (calendars: nil)
+        let alle = store.calendars(for: .event)
+        let erlaubt = alle.filter { !KalenderAuswahl.ausgeschlossen($0) }
+        let nur: [EKCalendar]? = erlaubt.count == alle.count ? nil : erlaubt
+        var treffer: [EKEvent] = []
+        if nur?.isEmpty != true {
+            treffer = store.events(matching: store.predicateForEvents(withStart: von, end: bis, calendars: nur))
+        }
+        // Identische Termine aus mehreren Kalendern nur einmal; bei Doppelten bleibt der aus dem beschreibbaren (eigenen) Kalender
+        let eigene = treffer.filter { $0.calendar?.allowsContentModifications ?? false }
+        let fremde = treffer.filter { !($0.calendar?.allowsContentModifications ?? false) }
+        var gesehen = Set<String>()
 
         var liste: [KalenderTermin] = []
-        for e in treffer {
+        for e in eigene + fremde {
             if e.status == .canceled { continue }
             if let ich = e.attendees?.first(where: { $0.isCurrentUser }), ich.participantStatus == .declined { continue }
             guard let beginn = e.startDate, let ende = e.endDate else { continue }
+            guard gesehen.insert(KalenderAuswahl.schluessel(e)).inserted else { continue }
             let titel = (e.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             let ort = (e.location ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             liste.append(KalenderTermin(

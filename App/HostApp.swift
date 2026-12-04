@@ -141,7 +141,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func selbsttest(ziel: String) async {
         let args = CommandLine.arguments
         if let i = args.firstIndex(of: "--reiter"), args.count > i + 1, let r = Reiter(rawValue: args[i + 1]) { nav.reiter = r }
-        recht.aktualisieren()
+        if args.contains("--beispiel") { recht.beispielDaten() } else { recht.aktualisieren() }
         await quellen.pruefen()
         await briefings.laden()
         let gut = quellen.ergebnisse.values.filter { $0.ok }.count

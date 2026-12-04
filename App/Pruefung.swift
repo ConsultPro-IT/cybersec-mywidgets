@@ -6,11 +6,22 @@ import EventKit
 
 // MARK: - Kalender-Berechtigung
 
+/// Eine Zeile der Übersicht „Kalender im Widget“
+struct KalenderZeile: Identifiable {
+    let id: String
+    let konto: String
+    let name: String
+    let typ: String
+    /// `true`, wenn eine Regel aus KALENDER_AUSSCHLUSS den Kalender ausblendet
+    let ausgeblendet: Bool
+}
+
 /// Fragt den Kalenderzugriff an und zeigt den Stand. Nur die App darf fragen: Erweiterungen können keine Abfrage anzeigen.
 @MainActor
 final class KalenderRecht: ObservableObject {
     @Published private(set) var status: EKAuthorizationStatus
     @Published private(set) var termine: Int? = nil
+    @Published private(set) var kalender: [KalenderZeile] = []
     @Published private(set) var fehler: String? = nil
     private let speicher = EKEventStore()
 
@@ -29,12 +40,41 @@ final class KalenderRecht: ObservableObject {
         }
     }
 
+    /// Nur für den Selbsttest (`--beispiel`): erfundene Kalender, damit die Übersicht ohne Freigabe gezeichnet werden kann
+    func beispielDaten() {
+        status = .fullAccess
+        termine = 9
+        kalender = [
+            KalenderZeile(id: "1", konto: "Firma", name: "Kalender", typ: "Exchange", ausgeblendet: false),
+            KalenderZeile(id: "2", konto: "Firma", name: "Feiertage in Deutschland", typ: "Exchange", ausgeblendet: true),
+            KalenderZeile(id: "3", konto: "iCloud", name: "Privat", typ: "CalDAV", ausgeblendet: false),
+            KalenderZeile(id: "4", konto: "iCloud", name: "Fernsehprogramm", typ: "abonniert", ausgeblendet: true),
+            KalenderZeile(id: "5", konto: "Subscribed Calendars", name: "Deutsche Feiertage", typ: "abonniert", ausgeblendet: false),
+        ]
+    }
+
     func aktualisieren() {
         status = EKEventStore.authorizationStatus(for: .event)
-        guard erlaubt else { termine = nil; return }
+        guard erlaubt else { termine = nil; kalender = []; return }
         let jetzt = Date()
         let bis = Calendar.current.date(byAdding: .day, value: 7, to: jetzt) ?? jetzt
         termine = speicher.events(matching: speicher.predicateForEvents(withStart: jetzt, end: bis, calendars: nil)).count
+        kalender = speicher.calendars(for: .event).map { k in
+            KalenderZeile(id: k.calendarIdentifier, konto: k.source?.title ?? "", name: k.title,
+                          typ: Self.typName(k.type), ausgeblendet: KalenderAuswahl.ausgeschlossen(k))
+        }
+        .sorted { ($0.konto.lowercased(), $0.name.lowercased()) < ($1.konto.lowercased(), $1.name.lowercased()) }
+    }
+
+    private static func typName(_ t: EKCalendarType) -> String {
+        switch t {
+        case .local: return "lokal"
+        case .calDAV: return "CalDAV"
+        case .exchange: return "Exchange"
+        case .subscription: return "abonniert"
+        case .birthday: return "Geburtstage"
+        @unknown default: return "?"
+        }
     }
 
     func anfragen() async {

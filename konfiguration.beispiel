@@ -21,6 +21,15 @@ WETTER_ORT="Beispielstadt"
 WETTER_BREITE=52.5200
 WETTER_LAENGE=13.4050
 
+# Kalender, die das Kalender- und das Heute-Widget NICHT anzeigen (durch | getrennt, Groß-/Kleinschreibung egal).
+#   Name             jeder Kalender dieses Namens, egal in welchem Konto
+#   Konto/Name       nur der Kalender dieses Namens in diesem Konto (Kontoname wie in der Kalender-App)
+#   typ:abo          alle abonnierten Kalender (nur lesbar: Fernseh-, Sport-, Feiertagsabos)
+#   typ:geburtstag   den Geburtstagskalender von macOS
+# Was das Widget liest und was ausgeblendet ist, zeigt der Start-Reiter der App „Meine Widgets“.
+# Identische Termine in mehreren Kalendern (gleicher Titel, gleiche Zeit) werden immer nur einmal gezeigt.
+KALENDER_AUSSCHLUSS=""
+
 # Pfad der LM-Studio-App (öffnet sich beim Klick auf das Widget „KI-Werkstatt“)
 LM_STUDIO_APP="/Applications/LM Studio.app"
 
